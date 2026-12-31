@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: Grule
+## Notes: Out of combat, keeps each gear slot on the first ready item of its queue, with exceptions by situation (biome, place, target, mounted). /gr
+## Version: 0.27.0
+## IconTexture: Interface\AddOns\Grule\Media\grule
+## OptionalDeps: EllesmereUI, Grule_BugReports
+## SavedVariablesPerCharacter: GruleCharDB
+
+BiomeData.lua
+Biomes.lua
+Engine.lua
+Learn.lua
+TerrainData.lua
+Terrain.lua
+Core.lua
+Report.lua
+Catalog.lua
+Window.lua
+Editor.lua

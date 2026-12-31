@@ -1,0 +1,7 @@
+releases/
+feedback/
+__pycache__/
+*.pyc
+DEVLOG.md
+/README.md
+/media/

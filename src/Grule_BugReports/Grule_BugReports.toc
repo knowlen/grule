@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Grule: bug report file
+## Notes: Part of Grule. Holds no logic: it makes the game save problem reports to WTF/Account/<account>/SavedVariables/Grule_BugReports.lua, the file to send.
+## Version: 0.27.0
+## SavedVariables: Grule_BugReports
+
+Init.lua
