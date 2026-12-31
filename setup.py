@@ -32,6 +32,38 @@ UNINSTALL_NOTE = ""
 HERE = Path(__file__).resolve().parent
 
 
+def packaged(folder):
+    """Top-level names of `folder` that belong in the addon: everything except dot files and
+    what .pkgmeta leaves out (its `ignore:` list and the folders `move-folders:` lifts out)."""
+    skip, section = {"__pycache__"}, None
+    meta = folder / ".pkgmeta"
+    if meta.is_file():
+        for line in meta.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if not line[0].isspace():
+                section = line.split(":", 1)[0].strip()
+            elif section == "ignore":
+                skip.add(line.strip().lstrip("-").strip().split("/")[0])
+            elif section == "move-folders":
+                skip.add(line.split(":", 1)[0].strip().split("/", 1)[1].split("/")[0])
+    return sorted(p for p in folder.iterdir() if not p.name.startswith(".") and p.name not in skip)
+
+
+def source(name):
+    """The repository root is the main addon's folder; every other addon is a folder inside it."""
+    return HERE if name == ADDON else HERE / name
+
+
+def copy_addon(name, stage):
+    if name != ADDON:
+        shutil.copytree(source(name), stage)
+        return
+    stage.mkdir()
+    for p in packaged(HERE):
+        (shutil.copytree if p.is_dir() else shutil.copy2)(p, stage / p.name)
+
+
 def fail(msg):
     print("error: " + msg, file=sys.stderr)
     sys.exit(1)
@@ -86,11 +118,11 @@ def saved_files(flavor_dir):
 
 def install(args):
     for name in ADDONS:
-        if toc_field(HERE / "src" / name, name, "Interface") is None:
-            fail(f"src/{name}/{name}.toc missing; is src/ complete?")
+        if toc_field(source(name), name, "Interface") is None:
+            fail(f"{name}.toc missing from {source(name)}")
     flavor_dir, addons = addons_dir(args)
-    print(f"Installing {ADDON} {toc_field(HERE / 'src' / ADDON, ADDON, 'Version')} "
-          f"(Interface {toc_field(HERE / 'src' / ADDON, ADDON, 'Interface')}) into {addons}")
+    print(f"Installing {ADDON} {toc_field(HERE, ADDON, 'Version')} "
+          f"(Interface {toc_field(HERE, ADDON, 'Interface')}) into {addons}")
     if args.dry_run:
         for name in ADDONS:
             print(f"  {name}")
@@ -101,7 +133,7 @@ def install(args):
     try:
         for name in ADDONS:                       # copy everything first, swap only when all copies worked
             stage = addons / f".{name}.installing-{os.getpid()}"
-            shutil.copytree(HERE / "src" / name, stage)
+            copy_addon(name, stage)
             staged.append((name, stage))
         for name, stage in staged:
             dest = dest_for(addons, name)
@@ -152,7 +184,7 @@ def uninstall(args):
 def main():
     ap = argparse.ArgumentParser(description=f"Install or uninstall the {ADDON} WoW addon.")
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--install", action="store_true", help="copy src/ into the game (default)")
+    mode.add_argument("--install", action="store_true", help="copy the addon into the game (default)")
     mode.add_argument("--uninstall", action="store_true", help="remove the addon folders from the game")
     ap.add_argument("--purge", action="store_true", help="with --uninstall: also delete saved settings")
     ap.add_argument("--wow-dir", default=os.environ.get("WOW_DIR", DEFAULT_WOW_DIR),

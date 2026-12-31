@@ -1,0 +1,15 @@
+# CurseForge packaging. The repository root is the Grule addon folder.
+package-as: Grule
+
+# The companion addon ships beside it, not inside it.
+move-folders:
+  Grule/Grule_BugReports: Grule_BugReports
+
+manual-changelog: CHANGELOG.md
+
+# Left out of the package (setup.py reads this list too).
+ignore:
+  - setup.py
+  - README.md
+  - releases
+  - feedback
